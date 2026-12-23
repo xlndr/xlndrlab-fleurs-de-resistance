@@ -3,8 +3,9 @@
  "app": "fleurs-de-resistance",
  "nom": "Fleurs de Résistance",
  "version": 1,
- "envoi_auto_n1": false,
- "note": "Aucun envoi. Totaux par semaine gardés sur le téléphone. Activer l'envoi demande l'accord du pilote.",
+ "envoi_auto_n1": true,
+ "envoi_direct": true,
+ "note": "Totaux anonymes envoyés quand on quitte le jeu, accord du pilote le 23/12/2026. Seuil d'affichage bêta : 3.",
  "donnees": [
   {
    "cle": "ouvertures",
@@ -36,6 +37,23 @@
    "libelle": "Niveaux gagnés pour la première fois",
    "finalite": "améliorer l'app",
    "decision": "régler la difficulté",
+   "duree": "24 mois"
+  },
+  {
+   "cle": "vote_nom",
+   "niveau": 1,
+   "libelle": "Votes pour le nom du jeu",
+   "valeurs": [
+    "resistance-potager",
+    "maquis-potager",
+    "graines-maquis",
+    "potager-libre",
+    "hors-potager",
+    "pas-de-nazes",
+    "fleurs-resistance"
+   ],
+   "finalite": "améliorer l'app",
+   "decision": "choisir le nom du jeu",
    "duree": "24 mois"
   }
  ]

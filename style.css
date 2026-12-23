@@ -37,10 +37,15 @@ button:focus-visible{outline:3px solid var(--xk-accent-3);outline-offset:2px}
 #menu>div{max-width:460px;margin:auto}
 #menu h1{margin:6px 0;font-size:28px}#menu p{margin:6px 0 14px}
 #affiche{width:320px;height:80px;image-rendering:pixelated}
-#niveaux{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#niveaux button{min-height:64px;padding:8px;font-weight:700;line-height:1.2}
-#niveaux button small{display:block;font-size:14px;margin-top:2px}
-#niveaux button:disabled{opacity:.45;cursor:default}
-#niveaux button.suite{background:var(--xk-accent-2)}
+#niveaux h2{font-size:18px;margin:14px 0 8px}#niveaux h2 small{display:block;font-size:14px;font-weight:400}
+.grille{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.grille button{min-height:60px;padding:4px 0;font-weight:700;font-size:20px;line-height:1.2}
+.grille button small{display:block;font-size:12px;margin-top:2px;white-space:nowrap}
+.grille button:disabled{opacity:.45;cursor:default}
+.grille button.gagne{background:#9be29f}.grille button.suite{background:var(--xk-accent-2)}
+#vote{min-height:44px;padding:8px 16px;font-weight:700}
+/* le bandeau « Mesure anonyme » attend au menu : il ne cache jamais la partie */
+#menu[hidden]~#xn1{display:none!important}
+#choix button{width:100%}#fin #choix button{background:var(--xk-accent-2);color:var(--xk-encre);padding:8px 12px}
 #menu .petit{font-size:14px}
 .lien{background:none;color:var(--xk-texte);text-decoration:underline;min-height:44px;padding:0 8px}a{color:var(--xk-texte);display:inline-block;padding:12px 8px}

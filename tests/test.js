@@ -4,12 +4,13 @@ const R=path.join(__dirname,'..'),T={js:'text/javascript',css:'text/css',html:'t
 http.createServer((q,r)=>{let p=path.join(R,q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){r.statusCode=404;r.end()}else{r.setHeader('content-type',T[p.split('.').pop()]||'');r.end(d)}})}).listen(8130);
 const bot=`(n)=>{const rnd=Math.random;neuf(n);const V=NIVEAUX[n];let pl=0;for(let s=0;s<6000&&S.etat==='joue';s++){pas(.1);if(s%5)continue;
  if(S.gouttes.length&&s%10===0){S.gouttes.shift();S.rosee+=25}
- const libre=(c,l)=>c<COL&&!S.plantes.some(p=>p.c===c&&p.l===l),nb=k=>S.plantes.filter(p=>p.k===k).length;
+ const libre=(c,l)=>c<COL&&!pierre(c,l)&&!S.plantes.some(p=>p.c===c&&p.l===l),nb=k=>S.plantes.filter(p=>p.k===k).length;
  const mettre=(k,c,l)=>{if(!V.plantes.includes(k)||S.rosee<PLANTES[k].prix||!libre(c,l))return false;S.rosee-=PLANTES[k].prix;S.plantes.push({k,c,l,pv:PLANTES[k].pv,max:PLANTES[k].pv,att:k==='bouton'?5:.4,pose:0,flash:0});return true};
  const menace=S.nazes.slice().sort((a,b)=>a.x-b.x);let fait=0;
- for(const m of menace)if(!S.plantes.some(p=>p.l===m.l&&p.k==='pissenlit')){fait=mettre('pissenlit',1,m.l)||1;break}
- if(!fait&&nb('bouton')<4){for(let l=0;l<5;l++)if(mettre('bouton',0,l))break;fait=1}
- if(!fait){let l=pl++%5;mettre('pissenlit',1,l)||mettre('chataigne',3,l)||mettre('ortie',2,l)||mettre('pissenlit',2,l)}}
+ const tir=V.plantes.includes('pissenlit')?'pissenlit':'ortie',poser=(k,cs,l)=>cs.some(c=>mettre(k,c,l));
+ for(const m of menace)if(!S.plantes.some(p=>p.l===m.l&&p.k===tir)){fait=poser(tir,[1,2,0],m.l)||1;break}
+ if(!fait&&V.plantes.includes('bouton')&&nb('bouton')<4){for(let l=0;l<5;l++)if(mettre('bouton',0,l))break;fait=1}
+ if(!fait){let l=pl++%5;mettre('pissenlit',1,l)||mettre('chataigne',3,l)||mettre('ortie',2,l)||poser('pissenlit',[2,0],l)}}
  return {g:S.ko>=S.ordre.length,velos:S.velos.reduce((a,b)=>a+b),t:Math.round(S.t),ko:S.ko}}`;
 (async()=>{const b=await chromium.launch();
 for(const [nom,o] of [['pixel7',devices['Pixel 7']],['modeste',{viewport:{width:360,height:640},deviceScaleFactor:2,hasTouch:true,isMobile:true}],['iphone13',{...devices['iPhone 13'],defaultBrowserType:undefined}],['paysage',{viewport:{width:740,height:360},deviceScaleFactor:3,hasTouch:true,isMobile:true}],['pc',{viewport:{width:1280,height:720}}]]){
@@ -22,7 +23,7 @@ for(const [nom,o] of [['pixel7',devices['Pixel 7']],['modeste',{viewport:{width:
  // scene avec velo
  await p.evaluate(()=>{neuf(7);S.plantes=[['bouton',0,0],['pissenlit',1,0],['chataigne',2,1],['ortie',1,2],['pissenlit',0,3]].map(([k,c,l])=>({k,c,l,pv:PLANTES[k].pv,max:PLANTES[k].pv,att:1,pose:0,flash:0}));S.nazes=['compteur','critique','terreux','crieur','compteur'].map((k,l)=>({k,l,x:l===4?-12:120,pv:9,b:NAZES[k].bouclier||0,mord:0,flash:0,mal:0,ph:0}));for(let i=0;i<9;i++)pas(.05)});
  await p.waitForTimeout(60);await p.screenshot({path:`/home/user/w/${nom}_jeu.png`});
- const res=nom==='pixel7'||nom==='pc'?await p.evaluate(`(()=>{const f=${bot},o=[];for(let n=0;n<8;n++){let g=0,v=0,t=0;for(let i=0;i<12;i++){const r=f(n);g+=r.g;v+=r.velos;t+=r.t}o.push([n+1,g+'/12','velos '+(v/12).toFixed(1),Math.round(t/12)+'s'].join(' '))}return o})()`):'';
+ const res=nom==='pixel7'||nom==='pc'?await p.evaluate(`(()=>{const f=${bot},o=[];for(let n=0;n<NIVEAUX.length;n++){let g=0,v=0,t=0;for(let i=0;i<12;i++){const r=f(n);g+=r.g;v+=r.velos;t+=r.t}o.push([n+1,g+'/12','velos '+(v/12).toFixed(1),Math.round(t/12)+'s'].join(' '))}return o})()`):'';
  if(nom==='pixel7'){const vide=await p.evaluate(()=>{neuf(0);for(let i=0;i<4000&&S.etat==='joue';i++)pas(.1);return [S.ko,document.querySelector('#fin h1').textContent]});console.log('sans defense',vide);
   await p.evaluate(()=>{neuf(0);S.ko=S.ordre.length;S.i=99;pas(.01)});await p.reload();await p.waitForSelector('#niveaux button');console.log('reprise',await p.evaluate(()=>[localStorage.getItem('fleurs-de-resistance-v1'),[...document.querySelectorAll('#niveaux button')].filter(b=>!b.disabled).length]))
   await p.evaluate(()=>localStorage.setItem('fleurs-de-resistance-v1','{"fleurs":["<b>",99]}'));await p.reload();await p.waitForSelector('#niveaux button');console.log('stockage abime',await p.evaluate(()=>partie.fleurs.join()))}

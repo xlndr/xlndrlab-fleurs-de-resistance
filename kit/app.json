@@ -2,11 +2,9 @@
  "format": "xlndr-app/v1",
  "app": "fleurs-de-resistance",
  "nom": "Fleurs de Résistance",
- "version": "0.1.1",
+ "version": "0.2.0",
  "adresse": "xlndr.github.io",
- "origines": [
-  "https://xlndr.github.io"
- ],
+ "origines": [],
  "accent": "#e0463c",
  "local": true,
  "legal": "modele",
@@ -17,9 +15,24 @@
  "nouveautes": [
   [
    "2026-12-23",
+   "🗺️",
+   "Le chapitre 1 est complet : 20 niveaux. Et tu peux voter pour le nom du jeu."
+  ],
+  [
+   "2026-12-23",
    "🌼",
    "Première version : 8 niveaux, 4 plantes, 4 Nazes, et Mémé à vélo."
   ]
  ],
- "exceptions": []
+ "exceptions": [],
+ "lab": {
+  "nom": "Plantes vs Nazis",
+  "url": "https://xlndr.github.io/xlndrlab-fleurs-de-resistance/",
+  "texte": "Un potager solidaire repousse les Nazes. Petit jeu de défense en pixel art.",
+  "cat": [
+   "jeux"
+  ],
+  "util": "peu",
+  "icone": "img/fleurs-de-resistance.png"
+ }
 }
