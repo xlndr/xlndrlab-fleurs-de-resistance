@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr" data-xk-theme="fleurs-de-resistance"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fleurs de Résistance</title>
+<meta name="description" content="Un potager, des plantes solidaires, et des Nazes à repousser. Petit jeu de défense en pixel art.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#23361f">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fleurs">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="couleurs.css"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="large"><span id="rosee" aria-label="Rosée">💧 0</span><div id="vague" aria-label="Avancée de la vague"><i></i></div><button id="pause" aria-label="Pause">II</button></header>
+<p id="tourne">Tourne ton téléphone : les cases seront deux fois plus grandes.</p>
+<canvas id="jeu" aria-label="Le potager"></canvas>
+<div id="dit" class="large"><canvas width="32" height="32"></canvas><div><b></b><span></span></div></div>
+<div id="cartes" class="large"></div>
+<div id="fin" role="dialog" aria-modal="true"><div><div id="face"></div><h1></h1><p></p><button id="oui"></button><button id="non" class="doux"></button></div></div>
+<main id="menu"><div>
+<canvas id="affiche" width="160" height="40" aria-hidden="true"></canvas>
+<h1>Fleurs de Résistance</h1>
+<p>Les Nazes veulent un potager tout gris. Les plantes ne sont pas d'accord.</p>
+<div id="niveaux"></div>
+<p class="petit"><button data-xs="nouveautes" class="lien">Quoi de neuf ?</button> <a href="legal.html">Mentions légales</a></p>
+<p class="petit">Version de test. Personnages et répliques inventés. Ta partie reste sur ton téléphone. Sur iPhone, ajoute le jeu à l'écran d'accueil pour ne pas perdre ta progression.</p>
+</div></main>
+<noscript>Ce jeu a besoin de JavaScript.</noscript>
+<!-- socle:scripts:debut -->
+<script src="kit/modules/xlndr-labo.js?v=af93bab4" data-app="fleurs-de-resistance" defer></script>
+<script src="kit/modules/xlndr-install.js?v=5e2394df" data-app="fleurs-de-resistance" defer></script>
+<script src="kit/nouveautes.js?v=167341b8" defer></script>
+<script src="kit/modules/xlndr-nouveautes.js?v=242d730b" data-app="fleurs-de-resistance" defer></script>
+<script src="kit/modules/xlndr-socle.js?v=8435348d" data-app="fleurs-de-resistance" data-nom="Fleurs de Résistance" data-accent="#e0463c" defer></script>
+<!-- socle:scripts:fin -->
+<script src="niveaux.js" defer></script><script src="jeu.js" defer></script>
+</body></html>

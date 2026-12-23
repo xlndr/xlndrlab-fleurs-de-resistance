@@ -1,0 +1,25 @@
+{
+ "format": "xlndr-app/v1",
+ "app": "fleurs-de-resistance",
+ "nom": "Fleurs de Résistance",
+ "version": "0.1.0",
+ "adresse": "xlndr.github.io",
+ "origines": [
+  "https://xlndr.github.io"
+ ],
+ "accent": "#e0463c",
+ "local": true,
+ "legal": "modele",
+ "hebergeur": "github",
+ "options": [
+  "nouveautes"
+ ],
+ "nouveautes": [
+  [
+   "2026-12-23",
+   "🌼",
+   "Première version : 8 niveaux, 4 plantes, 4 Nazes, et Mémé à vélo."
+  ]
+ ],
+ "exceptions": []
+}

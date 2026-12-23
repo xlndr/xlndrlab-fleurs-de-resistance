@@ -1,0 +1,42 @@
+{
+ "format": "xlndr-collecte/v1",
+ "app": "fleurs-de-resistance",
+ "nom": "Fleurs de Résistance",
+ "version": 1,
+ "envoi_auto_n1": false,
+ "note": "Aucun envoi. Totaux par semaine gardés sur le téléphone. Activer l'envoi demande l'accord du pilote.",
+ "donnees": [
+  {
+   "cle": "ouvertures",
+   "niveau": 1,
+   "libelle": "Ouvertures du jeu",
+   "finalite": "améliorer l'app",
+   "decision": "continuer ou arrêter le jeu",
+   "duree": "24 mois"
+  },
+  {
+   "cle": "installations",
+   "niveau": 1,
+   "libelle": "Installations écran d'accueil (iPhone/Android en totaux)",
+   "finalite": "améliorer l'app",
+   "decision": "garder, couper ou améliorer une fonction",
+   "duree": "24 mois"
+  },
+  {
+   "cle": "parties",
+   "niveau": 1,
+   "libelle": "Parties lancées",
+   "finalite": "améliorer l'app",
+   "decision": "régler la difficulté",
+   "duree": "24 mois"
+  },
+  {
+   "cle": "niveaux_gagnes",
+   "niveau": 1,
+   "libelle": "Niveaux gagnés pour la première fois",
+   "finalite": "améliorer l'app",
+   "decision": "régler la difficulté",
+   "duree": "24 mois"
+  }
+ ]
+}
