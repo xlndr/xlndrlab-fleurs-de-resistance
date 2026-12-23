@@ -1,5 +1,6 @@
-/* Fleurs de Résistance : moteur. Les textes, les plantes, les Nazes et les niveaux sont dans niveaux.js. */
+/* Fleurs de Résistance : moteur. Les textes, les plantes, les Nazes sont dans niveaux.js, les niveaux dans chapitres/. */
 'use strict';
+const NIVEAUX=CHAPITRES.flatMap(c=>c.niveaux);
 const T=32,L=5,MAISON=20,$=q=>document.querySelector(q);
 const IMAGES=['pissenlit','bouton','chataigne','ortie','compteur','critique','terreux','crieur','velo'];
 const CLE='fleurs-de-resistance-v1';
@@ -21,15 +22,27 @@ function fond(){sol=document.createElement('canvas');sol.width=MAISON+COL*T;sol.
   for(let i=0;i<9;i++){c.fillStyle=r()>.5?'#6fb24d':'#9bdc72';const a=MAISON+x*T+(r()*29|0),b=y*T+(r()*29|0);c.fillRect(a,b,1,2);c.fillRect(a+1,b+1,1,1)}}
  c.fillStyle='#c9a46b';c.fillRect(0,0,MAISON,L*T);for(let i=0;i<70;i++){c.fillStyle=r()>.5?'#b58f58':'#dbb97f';c.fillRect(r()*MAISON|0,r()*L*T|0,2,1)}
  c.fillStyle='#7d5a33';c.fillRect(MAISON-1,0,1,L*T)}
-function neuf(n){N=n;const V=NIVEAUX[n];COL=colonnes();S={col:COL,t:0,rosee:V.rosee,sel:V.plantes[0],plantes:[],nazes:[],graines:[],gouttes:[],effets:[],velos:Array(L).fill(1),i:0,prochain:9,ciel:3,ko:0,etat:'joue',ordre:[...V.ordre].map(c=>CODE[c]),plantees:{},reponse:null,tour:0};
- fermer();$('#menu').hidden=true;cartes(V.plantes);taille();fond();dire(V.plantes[0],'Niveau '+(n+1)+' : '+V.nom,"Choisis une plante en bas, puis touche une case. Ramasse les gouttes !");hud();mesurer('parties')}
+function plante(k,c,l){const d=PLANTES[k];return {k,c,l,pv:d.pv,max:d.pv,att:k==='bouton'?5:.4,pose:0,flash:0}}
+function neuf(n){N=n;const V=NIVEAUX[n];COL=colonnes();S={col:COL,t:0,rosee:V.rosee,sel:V.plantes[0],plantes:[],nazes:[],graines:[],gouttes:[],effets:[],velos:Array(L).fill(1),i:0,prochain:9,ciel:V.ciel===0?Infinity:3,pierres:V.pierres||[],ko:0,etat:'joue',ordre:[...V.ordre].map(c=>CODE[c]),plantees:{},reponse:null,tour:0};
+ for(const [k,c,l] of V.depart||[])S.plantes.push(plante(k,c,l));
+ fermer();$('#menu').hidden=true;cartes(V.plantes);taille();fond();dire(V.plantes[0],'Niveau '+numero(n)+' : '+V.nom,"Choisis une plante en bas, puis touche une case. Ramasse les gouttes !");hud();mesurer('parties')}
 function fermer(){$('#fin').className=''}
+function numero(n){for(const c of CHAPITRES){if(n<c.niveaux.length)return n+1;n-=c.niveaux.length}}
+// Concours de nom : un vote par téléphone, compté dans un total anonyme.
+function voter(){let deja='';try{deja=localStorage.getItem('fleurs-de-resistance-vote')||''}catch(e){}
+ if(NOMS[deja])return boite('Merci !','Tu as voté pour « '+NOMS[deja]+' ».','Retour',menu,['bouton']);
+ if(window.XlndrN1&&XlndrN1.refuse())return boite('Trouve le nom du jeu','Tu as choisi de ne pas être compté·e, donc ton vote ne peut pas partir. Tu peux changer avec « Mesure anonyme », en bas du menu.','Retour',menu,['bouton']);
+ boite('Trouve le nom du jeu','Un seul vote, anonyme. Lequel te plaît le plus ?','Plus tard',menu,[]);const z=$('#choix');
+ for(const k in NOMS){const b=document.createElement('button');b.textContent=NOMS[k];b.onclick=()=>{try{localStorage.setItem('fleurs-de-resistance-vote',k)}catch(e){}mesurer('vote_nom.'+k);voter()};z.append(b)}}
 function menu(){S=null;fermer();const m=$('#niveaux');m.textContent='';const suite=partie.fleurs.findIndex(f=>!f);
- NIVEAUX.forEach((v,i)=>{const b=document.createElement('button'),s=document.createElement('small'),f=partie.fleurs[i];b.textContent=(i+1)+'. '+v.nom;b.disabled=i>0&&!partie.fleurs[i-1];if(i===suite)b.className='suite';
-  s.textContent=b.disabled?'🔒 Fermé':f?'🌼'.repeat(f)+(f<3?' sur 3':''):'À jouer';b.append(s);b.onclick=()=>presenter(i);m.append(b)});
+ let i=0;for(const [ch,C] of CHAPITRES.entries()){const h=document.createElement('h2'),g=document.createElement('div'),d=i,f=partie.fleurs.slice(d,d+C.niveaux.length);
+  h.textContent='Chapitre '+(ch+1)+' · '+C.nom;const s=document.createElement('small');s.textContent=f.filter(x=>x).length+' sur '+f.length+' · 🌼 '+f.reduce((x,y)=>x+y,0);h.append(s);g.className='grille';
+  for(const v of C.niveaux){const n=i++,b=document.createElement('button'),e=document.createElement('small'),k=partie.fleurs[n];b.disabled=n>0&&!partie.fleurs[n-1]&&!k;b.className=n===suite?'suite':k?'gagne':'';
+   b.textContent=n-d+1;e.textContent=b.disabled?'🔒':k?'🌼'.repeat(k):'Jouer';b.setAttribute('aria-label','Niveau '+(n-d+1)+', '+v.nom+(b.disabled?', fermé':k?', '+k+' fleurs sur 3':', à jouer'));b.append(e);b.onclick=()=>presenter(n);g.append(b)}
+  m.append(h,g)}
  const c=$('#affiche').getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,160,40);['velo','pissenlit','bouton','chataigne','ortie'].forEach((k,i)=>c.drawImage(IMG[k],k==='velo'?T:0,0,T,T,i*T,6,T,T));$('#menu').hidden=false}
 // Avant un niveau : la nouvelle tête, sa ruse, et l'idée de la plante qui lui répond.
-function presenter(n){const k=NIVEAUX[n].nouveau,go=()=>neuf(n);if(!k)return go();
+function presenter(n){const k=NIVEAUX[n].nouveau,mot=NIVEAUX[n].mot,go=()=>neuf(n);if(!k)return mot?boite(NIVEAUX[n].nom,mot,'Au potager !',go,NIVEAUX[n].plantes.slice(0,3),menu):go();
  const D=NAZES[k],P=D?REPONSE[k]:k,dispo=NIVEAUX[n].plantes.includes(P);
  if(D)boite(D.nom,D.ruse+'\n« '+D.dit[0]+' »'+(dispo?'\n\n'+PLANTES[P].nom+', '+PLANTES[P].idee.toLowerCase()+' :\n« '+PLANTES[P].dit[0]+' »':''),"Au potager !",go,dispo?[k,P]:[k],menu);
  else boite('Nouvelle plante : '+PLANTES[k].nom,PLANTES[k].role+'\n\n'+PLANTES[k].idee+' :\n« '+PLANTES[k].dit[0]+' »',"Au potager !",go,[k],menu)}
@@ -38,21 +51,22 @@ function hud(){$('#rosee').textContent='💧 '+S.rosee;$('#vague i').style.width
  document.querySelectorAll('.carte').forEach(e=>{e.classList.toggle('sel',e.dataset.k===S.sel);e.setAttribute('aria-pressed',e.dataset.k===S.sel);e.classList.toggle('cher',PLANTES[e.dataset.k].prix>S.rosee)})}
 function dire(k,nom,txt){const c=$('#dit canvas').getContext('2d');c.clearRect(0,0,T,T);c.drawImage(IMG[k],k==='velo'?T:0,0,T,T,0,0,T,T);$('#dit b').textContent=nom;$('#dit span').textContent=txt}
 function boite(h,p,b,f,tetes,g,gt){const d=$('#fin');d.querySelector('h1').textContent=h;d.querySelector('p').textContent=p;const x=$('#oui'),y=$('#non'),z=$('#face');x.textContent=b;x.onclick=f;
- y.hidden=!g;y.textContent=gt||'Retour aux niveaux';y.onclick=g||null;z.textContent='';for(const k of tetes||[]){const c=document.createElement('canvas');c.width=c.height=T;c.getContext('2d').drawImage(IMG[k],0,0,T,T,0,0,T,T);z.append(c)}d.className='on';x.focus()}
+ y.hidden=!g;y.textContent=gt||'Retour aux niveaux';y.onclick=g||null;z.textContent=$('#choix').textContent='';for(const k of tetes||[]){const c=document.createElement('canvas');c.width=c.height=T;c.getContext('2d').drawImage(IMG[k],0,0,T,T,0,0,T,T);z.append(c)}d.className='on';x.focus()}
 function pause(){if(!S||S.etat!=='joue')return;S.etat='pause';boite('Pause','Les Nazes attendent. Ils en profitent pour se perdre.','Reprendre',()=>{S.etat='joue';fermer()},[],menu)}
 function fin(g){S.etat='fini';const n=N;if(!g)return boite('Le potager est envahi…',"Un Naze est entré dans la maison. "+(NIVEAUX[n].plantes.includes('chataigne')?"Mets une châtaigne devant, et des pissenlits derrière.":"Plante d'abord des boutons d'or, puis un pissenlit par ligne."),'Réessayer',()=>neuf(n),[S.dernier||'compteur'],menu);
  const v=S.velos.filter(x=>x).length,f=v===L?3:v>=3?2:1,avant=partie.fleurs[n];partie.fleurs[n]=Math.max(f,avant);garder();if(!avant)mesurer('niveaux_gagnes');
  const t='🌼'.repeat(f)+' sur 3\n'+(f===3?"Mémé n'a même pas eu à sortir son vélo.":'Garde tous les vélos de Mémé pour avoir 3 fleurs.');
  if(n+1<NIVEAUX.length)boite('Le potager est sauvé !',t,'Niveau suivant',()=>presenter(n+1),NIVEAUX[n].plantes,menu);
- else boite('Tout le potager est en fleurs !',t+"\nIci on ne défile pas, on fleurit.",'Retour aux niveaux',menu,['pissenlit','velo','ortie'])}
+ else boite('Tout le potager est en fleurs !',t+"\nIci on ne défile pas, on fleurit. La suite pousse déjà.",'Retour aux niveaux',menu,['pissenlit','velo','ortie'])}
 function texte(x,y,t){S.effets.push({x,y,t,vie:.8})}
 
+function pierre(c,l){return S.pierres.some(p=>p[0]===c&&p[1]===l)}
 function toucher(e){if(!S||S.etat!=='joue')return;const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*cv.width/b.width,y=(e.clientY-b.top)*cv.height/b.height;
  const g=S.gouttes.find(g=>Math.abs(g.x+3-x)<13&&Math.abs(g.y+4-y)<13);
  if(g){S.gouttes.splice(S.gouttes.indexOf(g),1);S.rosee+=25;texte(g.x-4,g.y,'+25');hud();return}
- const c=Math.floor((x-MAISON)/T),l=Math.floor(y/T);if(c<0||c>=COL||l<0||l>=L||S.plantes.some(p=>p.c===c&&p.l===l))return;
+ const c=Math.floor((x-MAISON)/T),l=Math.floor(y/T);if(c<0||c>=COL||l<0||l>=L||S.plantes.some(p=>p.c===c&&p.l===l)||pierre(c,l))return;
  const d=PLANTES[S.sel];if(d.prix>S.rosee){const r=$('#rosee');r.className='non';setTimeout(()=>r.className='',500);return}
- S.rosee-=d.prix;S.plantes.push({k:S.sel,c,l,pv:d.pv,max:d.pv,att:S.sel==='bouton'?5:.4,pose:0,flash:0});if(!S.plantees[S.sel]){S.plantees[S.sel]=1;dire(S.sel,d.nom+' : '+d.idee.toLowerCase(),d.dit[0])}hud()}
+ S.rosee-=d.prix;S.plantes.push(plante(S.sel,c,l));if(!S.plantees[S.sel]){S.plantees[S.sel]=1;dire(S.sel,d.nom+' : '+d.idee.toLowerCase(),d.dit[0])}hud()}
 function blesse(n,q){n.flash=.12;n.mal=.25;if(n.b>0){n.b-=q;if(n.b<=0){n.mal=.5;texte(n.x+6,n.l*T+8,'CRAC')}}else n.pv-=q}
 function pas(dt){if(!S||S.etat!=='joue')return;S.t+=dt;
  // une fois sur deux, une plante répond au Naze avec son idée
@@ -61,7 +75,7 @@ function pas(dt){if(!S||S.etat!=='joue')return;S.t+=dt;
   let l;do l=Math.random()*L|0;while(l===S.dl&&Math.random()<.8);S.dl=l;
   S.nazes.push({k,l,x:MAISON+COL*T,pv:d.pv,b:d.bouclier||0,mord:0,flash:0,mal:0,ph:Math.random()*2});dire(k,d.nom,d.dit[Math.random()*d.dit.length|0]);if(S.tour++%2===0)S.reponse={k:REPONSE[k],t:S.t+3};
   S.prochain=NIVEAUX[N].rythme*(S.i%7===0?11:Math.max(3.6,8.5-S.i*.27))}
- S.ciel-=dt;if(S.ciel<=0){S.ciel=7;S.gouttes.push({x:MAISON+8+Math.random()*(COL*T-24)|0,y:-8,yf:10+Math.random()*(L*T-30)|0,vie:11})}
+ S.ciel-=dt;if(S.ciel<=0){S.ciel=NIVEAUX[N].ciel||7;S.gouttes.push({x:MAISON+8+Math.random()*(COL*T-24)|0,y:-8,yf:10+Math.random()*(L*T-30)|0,vie:11})}
  for(const g of S.gouttes){g.vie-=dt;if(g.y<g.yf)g.y=Math.min(g.yf,g.y+40*dt)}S.gouttes=S.gouttes.filter(g=>g.vie>0);
  for(const p of S.plantes){p.att-=dt;p.pose-=dt;p.flash-=dt;const px=MAISON+p.c*T;
   if(p.att>0)continue;
@@ -83,7 +97,10 @@ function pas(dt){if(!S||S.etat!=='joue')return;S.t+=dt;
  for(const e of S.effets)e.vie-=dt;S.effets=S.effets.filter(e=>e.vie>0);
  if(S.ko>=S.ordre.length)return fin(true)}
 function sprite(k,f,x,y,flash){cx.drawImage(flash?BLANC[k]:IMG[k],f*T,0,T,T,Math.round(x),Math.round(y),T,T)}
+function caillou(x,y){const r=(c,a,b,w,h)=>{cx.fillStyle=c;cx.fillRect(x+a,y+b,w,h)};
+ r('#1c1410',9,10,14,16);r('#1c1410',6,13,20,12);r('#1c1410',7,24,18,3);r('#a9a39a',10,11,12,14);r('#a9a39a',7,14,18,10);r('#d3cdc2',11,12,7,3);r('#d3cdc2',9,15,4,3);r('#7f7a74',17,21,8,3);r('#7f7a74',10,23,12,2);r('#7f7a74',15,16,2,3)}
 function dessine(){if(!S)return;cx.drawImage(sol,0,0);
+ for(const [c,l] of S.pierres)caillou(MAISON+c*T,l*T);
  for(let l=0;l<L;l++)if(S.velos[l])sprite('velo',0,-11,l*T);
  for(const p of S.plantes){let f=0;if(p.k==='chataigne')f=p.touche>S.t?1:p.pv<p.max*.45?2:0;else f=p.touche>S.t?2:p.pose>0?1:0;sprite(p.k,f,MAISON+p.c*T,p.l*T,p.flash>0)}
  for(const n of S.nazes.slice().sort((a,b)=>a.l-b.l||b.x-a.x)){const nu=NAZES[n.k].bouclier&&n.b<=0;const f=n.mal>.12?3:nu?4:n.mange?(n.mord>.3?2:0):Math.floor(S.t*3+n.ph)%2;sprite(n.k,f,n.x,n.l*T-(nu&&Math.floor(S.t*4)%2?1:0),n.flash>0)}
@@ -96,6 +113,6 @@ function dessine(){if(!S)return;cx.drawImage(sol,0,0);
 function boucle(t){const dt=Math.min(.1,(t-dernier)/1000);dernier=t;pas(dt);if(S&&S.ko!==boucle.k){boucle.k=S.ko;hud()}dessine();requestAnimationFrame(boucle)}
 async function depart(){partie=lirePartie();
  await Promise.all(IMAGES.map(k=>new Promise((r,non)=>{const i=new Image;i.onerror=non;i.onload=()=>{IMG[k]=i;const c=document.createElement('canvas');c.width=i.width;c.height=T;const x=c.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,i.width,T);BLANC[k]=c;r()};i.src='img/'+k+'.png'})));
- cv.addEventListener('pointerdown',toucher);$('#pause').onclick=pause;addEventListener('resize',()=>{if(S)taille()});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});mesurer('ouvertures');menu();requestAnimationFrame(boucle)}
+ cv.addEventListener('pointerdown',toucher);$('#pause').onclick=pause;$('#vote').onclick=voter;addEventListener('resize',()=>{if(S)taille()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});menu();requestAnimationFrame(boucle)}
 depart().catch(()=>{$('#niveaux').textContent="Les dessins n'ont pas pu être chargés. Vérifie ta connexion et recharge la page."});

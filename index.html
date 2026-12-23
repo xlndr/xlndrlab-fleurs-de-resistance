@@ -15,22 +15,24 @@
 <canvas id="jeu" aria-label="Le potager"></canvas>
 <div id="dit" class="large"><canvas width="32" height="32"></canvas><div><b></b><span></span></div></div>
 <div id="cartes" class="large"></div>
-<div id="fin" role="dialog" aria-modal="true"><div><div id="face"></div><h1></h1><p></p><button id="oui"></button><button id="non" class="doux"></button></div></div>
+<div id="fin" role="dialog" aria-modal="true"><div><div id="face"></div><h1></h1><p></p><div id="choix"></div><button id="oui"></button><button id="non" class="doux"></button></div></div>
 <main id="menu"><div>
 <canvas id="affiche" width="160" height="40" aria-hidden="true"></canvas>
 <h1>Fleurs de Résistance</h1>
 <p>Les Nazes veulent un potager tout gris. Les plantes ne sont pas d'accord.</p>
 <div id="niveaux"></div>
-<p class="petit"><button data-xs="nouveautes" class="lien">Quoi de neuf ?</button> <a href="legal.html">Mentions légales</a></p>
+<p><button id="vote">🗳️ Trouve le nom du jeu</button></p>
+<p class="petit"><button data-xs="nouveautes" class="lien">Quoi de neuf ?</button> <button data-xs="mesure" class="lien">Mesure anonyme</button> <a href="legal.html">Mentions légales</a></p>
 <p class="petit">Version de test. Personnages et répliques inventés. Ta partie reste sur ton téléphone. Sur iPhone, ajoute le jeu à l'écran d'accueil pour ne pas perdre ta progression.</p>
 </div></main>
 <noscript>Ce jeu a besoin de JavaScript.</noscript>
 <!-- socle:scripts:debut -->
-<script src="kit/modules/xlndr-labo.js?v=af93bab4" data-app="fleurs-de-resistance" defer></script>
+<script src="kit/modules/xlndr-labo.js?v=84f8bf19" data-app="fleurs-de-resistance" defer></script>
+<script src="kit/modules/xlndr-n1.js?v=e0f3d41b" data-app="fleurs-de-resistance" defer></script>
 <script src="kit/modules/xlndr-install.js?v=5e2394df" data-app="fleurs-de-resistance" defer></script>
-<script src="kit/nouveautes.js?v=167341b8" defer></script>
+<script src="kit/nouveautes.js?v=b8cd351c" defer></script>
 <script src="kit/modules/xlndr-nouveautes.js?v=242d730b" data-app="fleurs-de-resistance" defer></script>
-<script src="kit/modules/xlndr-socle.js?v=8435348d" data-app="fleurs-de-resistance" data-nom="Fleurs de Résistance" data-accent="#e0463c" defer></script>
+<script src="kit/modules/xlndr-socle.js?v=17f3aeba" data-app="fleurs-de-resistance" data-nom="Fleurs de Résistance" data-accent="#e0463c" defer></script>
 <!-- socle:scripts:fin -->
-<script src="niveaux.js" defer></script><script src="jeu.js" defer></script>
+<script src="niveaux.js" defer></script><script src="chapitres/1.js" defer></script><script src="jeu.js" defer></script>
 </body></html>

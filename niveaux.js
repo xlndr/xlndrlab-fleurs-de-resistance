@@ -1,4 +1,4 @@
-/* Fleurs de Résistance : tout ce qui se règle sans toucher au moteur (plantes, Nazes, textes, niveaux).
+/* Fleurs de Résistance : tout ce qui se règle sans toucher au moteur (plantes, Nazes, textes). Les niveaux sont dans chapitres/.
  * Règles d'écriture : répliques inventées, jamais un vrai slogan ; aucune personne ni aucun parti réel. */
 'use strict';
 const PLANTES={
@@ -26,15 +26,8 @@ const NAZES={
  crieur:{nom:'Le Crieur',pv:8,bouclier:9,v:3.6,ruse:"Il répète, très fort. Tant que son pupitre tient, les autres accélèrent.",dit:["La gazette du potager ment ! Sauf quand elle parle de moi !","On ne peut plus rien dire ! Je le répète douze heures par jour à l'antenne !","Ici Potager News : aucune preuve, mais très fort !"]}};
 const REPONSE={compteur:'pissenlit',critique:'bouton',terreux:'chataigne',crieur:'ortie'};
 const MEME=["Pas dans ma cuisine !","Dring dring ! Le journal est servi !","J'ai vu pire que toi, mon petit. Et j'avais déjà ce vélo."];
-/* ordre : c = Compteur, q = Critique, t = Terreux, r = Crieur. rythme : plus petit = plus serré.
- * nouveau : la plante ou le Naze présenté avant le niveau. */
-const NIVEAUX=[
- {nom:'La friche',plantes:['pissenlit','bouton'],ordre:'cccccccc',rosee:150,rythme:1.25,nouveau:'compteur'},
- {nom:'Le carré de salades',plantes:['pissenlit','bouton'],ordre:'ccqccqcqcq',rosee:150,rythme:1.15,nouveau:'critique'},
- {nom:'Le vieux mur',plantes:['pissenlit','bouton','chataigne'],ordre:'cqccqqccqcqq',rosee:150,rythme:1,nouveau:'chataigne'},
- {nom:'Le composteur',plantes:['pissenlit','bouton','chataigne'],ordre:'cctcqctcqtct',rosee:175,rythme:1.1,nouveau:'terreux'},
- {nom:'La serre',plantes:['pissenlit','bouton','chataigne','ortie'],ordre:'cqctqccttqcqtq',rosee:150,rythme:.85,nouveau:'ortie'},
- {nom:'Le plateau télé',plantes:['pissenlit','bouton','chataigne','ortie'],ordre:'ccqrctcqrcqtrcqc',rosee:150,rythme:.8,nouveau:'crieur'},
- {nom:'Sous la pluie',plantes:['pissenlit','bouton','chataigne','ortie'],ordre:'ccqctqcrtqcqtrcqtcrq',rosee:150,rythme:.68},
- {nom:'La grande parade ratée',plantes:['pissenlit','bouton','chataigne','ortie'],ordre:'cqctqcrtqqctrcqtrqctrqtcrq',rosee:150,rythme:.58}];
 const CODE={c:'compteur',q:'critique',t:'terreux',r:'crieur'};
+// Les niveaux sont dans chapitres/. Un chapitre a 20 niveaux : ajouter les niveaux manquants à la fin, ne jamais changer l'ordre (la progression est gardée par numéro).
+const CHAPITRES=[];
+// Concours de nom : chaque clé est déclarée dans kit/collecte.json (vote_nom). Total anonyme, un vote par téléphone.
+const NOMS={'resistance-potager':'Résistance dans le potager','maquis-potager':'Le Maquis du potager','graines-maquis':'Graines de maquis','potager-libre':'Potager libre','hors-potager':'Hors de mon potager !','pas-de-nazes':'Pas de Nazes au potager','fleurs-resistance':'Fleurs de Résistance'};

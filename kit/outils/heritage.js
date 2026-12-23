@@ -25,6 +25,10 @@ function lister(dir, base) {
     return d.name === 'node_modules' || d.name.startsWith('.') ? [] : d.isDirectory() ? lister(path.join(dir, d.name), r) : [r];
   });
 }
+/** Envoi direct (accord du pilote, app par app) : seulement des totaux anonymes, envoyés quand on quitte l'app. À la place de la fenêtre, le bandeau « Mesure anonyme » informe et permet de refuser. */
+function avecBandeau(fiche, col) {
+  return !fiche.serveur && !!col && col.envoi_auto_n1 === true && col.envoi_direct === true && Array.isArray(col.donnees) && col.donnees.length > 0 && col.donnees.every(d => d.niveau === 1);
+}
 /** Rien à accepter : pas de serveur, seulement des totaux anonymes (niveau 1), et aucun envoi. Dans tout autre cas, ou au moindre doute, la fenêtre est obligatoire. */
 function sansFenetre(fiche, col) {
   return !fiche.serveur && !!col && col.envoi_auto_n1 === false && Array.isArray(col.donnees) && col.donnees.every(d => d.niveau === 1);
@@ -86,17 +90,19 @@ function controler(web) {
   const col = json('kit/collecte.json'), dr = json('kit/droits.json');
   if (!col || col.app !== fiche.app || col.format !== 'xlndr-collecte/v1') e.push('kit/collecte.json manque ou n’est pas celui de ' + fiche.app);
   else for (const m of tout.matchAll(/(?:XlndrLabo\.compter|\bLB)\(\s*['"]([a-z0-9_-]+)(\.|['"])/g)) if (!col.donnees.some(d => d.niveau === 1 && d.cle === m[1])) e.push('donnée comptée mais pas déclarée : ' + m[1]);
-  if (!exc.consentement && socle.pieces.consentement && !socle.pieces.consentement.posee && !sansFenetre(fiche, col)) e.push('Consentement : l’app envoie ou garde autre chose que des totaux sur l’appareil, la fenêtre est obligatoire (relancer poser.js)');
+  if (!exc.consentement && socle.pieces.consentement && !socle.pieces.consentement.posee && !sansFenetre(fiche, col) && !(avecBandeau(fiche, col) && socle.pieces.bandeau && socle.pieces.bandeau.posee)) e.push('Consentement : l’app envoie ou garde autre chose que des totaux sur l’appareil, la fenêtre est obligatoire (relancer poser.js)');
   if (!exc.consentement && socle.pieces.consentement && !socle.pieces.consentement.posee && /\bXlndrConsent\s*(\?\.|\.)/.test(tout)) e.push('Consentement : l’app appelle XlndrConsent alors que la fenêtre n’est pas posée (retirer cet appel)');
   if (!exc.droits && socle.pieces.droits.posee && (!dr || dr.app !== fiche.app)) e.push('kit/droits.json manque ou n’est pas celui de ' + fiche.app);
   if (!exc.droits && socle.pieces.droits.posee && dr) { const er = require('../modules/droits-calcul.js').controler(dr); er.forEach(x => e.push('kit/droits.json : ' + x)); }
+  if (col && col.envoi_direct === true && !avecBandeau(fiche, col)) e.push('collecte.json : « envoi_direct » demande l’envoi activé, seulement du niveau 1 et pas de serveur');
   const legal = lire('legal.html');
   if (!legal) e.push('legal.html manque');
   else {
     // La page légale dit la vérité sur l'envoi : l'activer sans refaire la page est refusé, et l'inverse aussi.
     const envoi = !!col && col.envoi_auto_n1 === true;
     if (envoi && /ne les envoie nulle part/.test(legal)) e.push('legal.html dit que rien n’est envoyé, alors que l’envoi est activé (relancer poser.js)');
-    if (!envoi && /puis les envoie une fois/.test(legal)) e.push('legal.html annonce un envoi, alors qu’il est coupé (relancer poser.js)');
+    if (envoi && !!(col.envoi_direct === true) !== /les envoie quand tu quittes/.test(legal) && fiche.legal === 'modele') e.push('legal.html ne dit pas le bon moment d’envoi (relancer poser.js)');
+    if (!envoi && /puis les envoie/.test(legal)) e.push('legal.html annonce un envoi, alors qu’il est coupé (relancer poser.js)');
     for (const [mot, re] of [['éditeur', /Éditeur/i], ['hébergeur', /Hébergeur/i], ['données', /Tes données|Données/i]]) if (!re.test(legal)) e.push('legal.html : partie « ' + mot + ' » absente');
     if (!exc.compte && socle.pieces.compte.posee && (socle.legal ? !legal.replace(/\r/g, '').includes(socle.legal) : !/id="compte"/.test(legal))) e.push('legal.html : le texte commun sur le compte manque ou a été modifié');
     for (const n of socle.autres || []) if (n !== fiche.nom && [n + ' marche', 'dans ' + n, 'de ' + n + ' '].concat(/\s/.test(n) ? [n] : []).some(x => legal.includes(x))) e.push('legal.html parle d’une autre app : ' + n);
@@ -111,4 +117,4 @@ if (require.main === module) {
   if (e.length) { console.error('❌ Publication refusée, ' + e.length + ' point(s) :\n- ' + e.join('\n- ')); process.exit(1); }
   console.log('✅ ' + (f.nom || web) + ' hérite de tout le socle.');
 }
-module.exports = { controler, sansFenetre };
+module.exports = { controler, sansFenetre, avecBandeau };
