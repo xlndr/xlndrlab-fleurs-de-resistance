@@ -9,7 +9,7 @@ const PLANTES={
  bouton:{nom:"Bouton d'or",prix:50,pv:6,idee:'Le partage',role:'Donne de la rosée. Ramasse les gouttes !',dit:[
   "La rosée, ça se partage. Personne ne pousse tout seul.",
   "Un peu pour toi, un peu pour moi, et assez pour tout le potager.",
-  "Partager l'eau, c'est gauchiste ? Alors vive l'arrosoir !"]},
+  "Partager l'eau, c'est pour les mauvaises herbes ? Alors vive l'arrosoir !"]},
  chataigne:{nom:'Châtaigne',prix:75,pv:34,idee:'La solidarité',role:'Encaisse les coups. Mets-la devant.',dit:[
   "Je prends les coups pour les petites pousses. C'est ça, être solides.",
   "La terre est à qui l'arrose. Et on l'arrose ensemble.",
@@ -21,7 +21,7 @@ const PLANTES={
 // bouclier : pot du Terreux, pupitre du Crieur. Il casse avant que le Naze ne perde ses points.
 const NAZES={
  compteur:{nom:'Le Compteur',pv:6,v:4.6,ruse:'Il fait peur avec des chiffres inventés.',dit:["Un pissenlit, deux pissenlits… Au secours, ma pelouse a disparu !","J'ai compté trois tulipes. Enfin, deux. Mais elles avancent !","C'est mathématique, et je suis nul en maths !"]},
- critique:{nom:'Le Critique',pv:8,v:5.4,ruse:'Il colle une étiquette pour ne pas avoir à répondre.',dit:["C'est de la botanique-gauchiste !","Cette tulipe est beaucoup trop moderne !","Je n'ai pas regardé, mais je déteste !"]},
+ critique:{nom:'Le Critique',pv:8,v:5.4,ruse:'Il colle une étiquette pour ne pas avoir à répondre.',dit:["C'est de la botanique de mauvaise herbe !","Cette tulipe est beaucoup trop moderne !","Je n'ai pas regardé, mais je déteste !"]},
  terreux:{nom:'Le Terreux',pv:7,bouclier:8,v:3.8,ruse:"Il croit que la terre choisit ses fleurs. Casse d'abord son pot !",dit:["Ce terreau est à nous ! Les racines d'ailleurs, dehors !","Ma famille est dans ce pot depuis toujours !","Je ne suis pas contre les orties, j'ai même un ami ortie, mais…"]},
  crieur:{nom:'Le Crieur',pv:8,bouclier:9,v:3.6,ruse:"Il répète, très fort. Tant que son pupitre tient, les autres accélèrent.",dit:["La gazette du potager ment ! Sauf quand elle parle de moi !","On ne peut plus rien dire ! Je le répète douze heures par jour à l'antenne !","Ici Potager News : aucune preuve, mais très fort !"]}};
 const REPONSE={compteur:'pissenlit',critique:'bouton',terreux:'chataigne',crieur:'ortie'};
