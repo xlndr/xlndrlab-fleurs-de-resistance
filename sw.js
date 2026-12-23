@@ -1,2 +1,3 @@
-self.XS_APP={nom:'fleurs-de-resistance',version:'0.2.0',fichiers:['couleurs.css','style.css','niveaux.js','chapitres/1.js','jeu.js','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','img/pissenlit.png','img/bouton.png','img/chataigne.png','img/ortie.png','img/compteur.png','img/critique.png','img/terreux.png','img/crieur.png','img/velo.png']};
-importScripts('kit/sw-fichiers.js','kit/sw-socle.js');
+/* Ancienne adresse : l'ancien mode hors ligne s'efface, pour que la page relais s'affiche. Seulement les copies de ce jeu. */
+self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('xs:fleurs-de-resistance:')).map(n=>caches.delete(n)))).then(()=>self.registration.unregister())));
